@@ -7,26 +7,26 @@ Status codes: 400 validation error, 401 not logged in, 403 not allowed, 404 not 
 Every error body has the shape `{ "error": { "code": "...", "message": "..." } }`.
 
 ## Auth: `POST /api/auth/register`, `POST /api/auth/login`
-- [ ] Register with valid name, email and password → 201, returns the user and a JWT
-- [ ] Response never contains the password or its hash
-- [ ] Password is stored hashed (bcrypt), never in plain text
-- [ ] A new user always gets role USER, even if the body says `"role": "ADMIN"`
-- [ ] Missing name / invalid email / password under 8 characters / password over 72 characters → 400
-- [ ] Email already registered → 409, and the check ignores letter case (`A@x.com` = `a@x.com`)
-- [ ] Malformed JSON body → 400 (not 500)
-- [ ] Login with correct email and password → 200, returns a JWT and the user
-- [ ] Login with wrong password → 401
-- [ ] Login with unknown email → 401 with the same message as a wrong password (no account enumeration)
-- [ ] Login email is case-insensitive
+- [x] Register with valid name, email and password → 201, returns the user and a JWT
+- [x] Response never contains the password or its hash
+- [x] Password is stored hashed (bcrypt), never in plain text
+- [x] A new user always gets role USER, even if the body says `"role": "ADMIN"`
+- [x] Missing name / invalid email / password under 8 characters / password over 72 characters → 400
+- [x] Email already registered → 409, and the check ignores letter case (`A@x.com` = `a@x.com`)
+- [x] Malformed JSON body → 400 (not 500)
+- [x] Login with correct email and password → 200, returns a JWT and the user
+- [x] Login with wrong password → 401
+- [x] Login with unknown email → 401 with the same message as a wrong password (no account enumeration)
+- [x] Login email is case-insensitive
 
 ## Auth middleware and roles
-- [ ] Protected route without a token → 401
-- [ ] Malformed token, wrong signature, or expired token → 401
-- [ ] Token for a user that no longer exists → 401
-- [ ] Valid token → request proceeds; `GET /api/auth/me` returns the current user
-- [ ] USER calling an admin-only route → 403
-- [ ] ADMIN calling an admin-only route → allowed
-- [ ] Seed script creates the admin from environment variables; running it twice does not create a duplicate
+- [x] Protected route without a token → 401
+- [x] Malformed token, wrong signature, or expired token → 401
+- [x] Token for a user that no longer exists → 401
+- [x] Valid token → request proceeds; `GET /api/auth/me` returns the current user
+- [x] USER calling an admin-only route → 403
+- [x] ADMIN calling an admin-only route → allowed
+- [x] Seed script creates the admin from environment variables; running it twice does not create a duplicate
 
 ## Events: create, list, update, delete, add seats
 - [ ] Admin creates an event with all fields → 201 with id, code, name, venue, category, date/time, price, seats
