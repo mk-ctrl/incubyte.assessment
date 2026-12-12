@@ -52,4 +52,35 @@ describe('POST /api/auth/register', () => {
       expect(res.body.user.role).toBe('USER');
     });
   });
+
+  describe('with invalid details', () => {
+    it.each([
+      ['name is missing', { email: validBody.email, password: validBody.password }],
+      ['name is blank', { ...validBody, name: '   ' }],
+      ['email is missing', { name: validBody.name, password: validBody.password }],
+      ['email is not an email', { ...validBody, email: 'not-an-email' }],
+      ['password is missing', { name: validBody.name, email: validBody.email }],
+      ['password is shorter than 8 characters', { ...validBody, password: 'short1!' }],
+      ['password is longer than 72 characters', { ...validBody, password: 'a'.repeat(73) }],
+    ])('rejects the request when %s', async (_case, body) => {
+      const res = await request(app).post('/api/auth/register').send(body);
+
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatchObject({
+        code: 'VALIDATION_ERROR',
+        message: expect.any(String),
+      });
+      expect(await prisma.user.count()).toBe(0);
+    });
+
+    it('rejects malformed JSON with 400 instead of crashing', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .set('Content-Type', 'application/json')
+        .send('{"name": "broken"');
+
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('INVALID_JSON');
+    });
+  });
 });
