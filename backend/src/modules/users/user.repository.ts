@@ -8,11 +8,16 @@ export interface NewUser {
 
 /** Data access for users. Services depend on this interface, not on Prisma. */
 export interface UserRepository {
+  findByEmail(email: string): Promise<User | null>;
   create(data: NewUser): Promise<User>;
 }
 
 export class PrismaUserRepository implements UserRepository {
   constructor(private readonly db: PrismaClient) {}
+
+  findByEmail(email: string): Promise<User | null> {
+    return this.db.user.findUnique({ where: { email } });
+  }
 
   create(data: NewUser): Promise<User> {
     return this.db.user.create({ data });

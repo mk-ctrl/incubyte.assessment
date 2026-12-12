@@ -4,9 +4,16 @@ import { z } from 'zod';
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72;
 
+/** Emails are compared and stored trimmed and in lower case, so case never creates a second account. */
+const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email('Email must be a valid email address'));
+
 export const registerSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(100, 'Name is too long'),
-  email: z.string().trim().pipe(z.email('Email must be a valid email address')),
+  email: emailSchema,
   password: z
     .string()
     .min(PASSWORD_MIN, `Password must be at least ${PASSWORD_MIN} characters`)
