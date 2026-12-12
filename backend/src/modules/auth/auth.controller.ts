@@ -1,13 +1,14 @@
 import type { Request, Response } from 'express';
+import type { RegisterBody } from './auth.schemas';
 import type { AuthService } from './auth.service';
 
 /** Translates HTTP requests into AuthService calls. No business rules here. */
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
-  register = async (req: Request, res: Response): Promise<void> => {
-    const { name, email, password } = req.body;
-    const result = await this.auth.register({ name, email, password });
+  /** Body is already validated by validateBody(registerSchema). */
+  register = async (req: Request<unknown, unknown, RegisterBody>, res: Response): Promise<void> => {
+    const result = await this.auth.register(req.body);
     res.status(201).json(result);
   };
 }

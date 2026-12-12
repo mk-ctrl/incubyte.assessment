@@ -1,5 +1,6 @@
 import express, { type Express } from 'express';
 import { buildContainer, type Container } from './container';
+import { errorHandler, notFoundHandler } from './middleware/error-handler';
 import { authRoutes } from './modules/auth/auth.routes';
 
 /**
@@ -15,6 +16,9 @@ export function createApp(container: Container = buildContainer()): Express {
   });
 
   app.use('/api/auth', authRoutes(container.authController));
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }

@@ -1,0 +1,16 @@
+import { z } from 'zod';
+
+/** bcrypt only uses the first 72 bytes of a password, so longer ones are refused. */
+const PASSWORD_MIN = 8;
+const PASSWORD_MAX = 72;
+
+export const registerSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(100, 'Name is too long'),
+  email: z.string().trim().pipe(z.email('Email must be a valid email address')),
+  password: z
+    .string()
+    .min(PASSWORD_MIN, `Password must be at least ${PASSWORD_MIN} characters`)
+    .max(PASSWORD_MAX, `Password must be at most ${PASSWORD_MAX} characters`),
+});
+
+export type RegisterBody = z.infer<typeof registerSchema>;
