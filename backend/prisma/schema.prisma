@@ -1,0 +1,92 @@
+// Data model for the Event Ticket Booking System.
+// Money is stored as Decimal (never float) so totals are exact.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum EventCategory {
+  CONCERT
+  CONFERENCE
+  SPORTS
+  THEATRE
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  role          Role           @default(USER)
+  createdAt     DateTime       @default(now())
+  bookings      Booking[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Event {
+  id             String        @id @default(uuid())
+  /// Human-facing unique code, e.g. "ROCK-2027". Unique even after soft delete.
+  code           String        @unique
+  name           String
+  venue          String
+  category       EventCategory
+  startsAt       DateTime
+  ticketPrice    Decimal       @db.Decimal(10, 2)
+  seatsAvailable Int
+  /// Set when an admin deletes the event; keeps booking history intact.
+  deletedAt      DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  bookings       Booking[]
+
+  @@index([startsAt])
+  @@map("events")
+}
+
+model Booking {
+  id           String        @id @default(uuid())
+  userId       String
+  eventId      String
+  tickets      Int
+  /// Ticket price at booking time multiplied by tickets.
+  totalPrice   Decimal       @db.Decimal(12, 2)
+  status       BookingStatus @default(CONFIRMED)
+  bookedAt     DateTime      @default(now())
+  cancelledAt  DateTime?
+  cancelReason String?
+  user         User          @relation(fields: [userId], references: [id])
+  event        Event         @relation(fields: [eventId], references: [id])
+
+  @@index([userId])
+  @@index([eventId])
+  @@map("bookings")
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  message   String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("notifications")
+}
