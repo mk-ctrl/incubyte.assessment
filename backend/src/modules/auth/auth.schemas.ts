@@ -5,19 +5,24 @@ const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72;
 
 /** Emails are compared and stored trimmed and in lower case, so case never creates a second account. */
-const emailSchema = z
+export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
   .pipe(z.email('Email must be a valid email address'));
 
+/** Rules for choosing a new password (registration and the admin seed). */
+export const newPasswordSchema = z
+  .string()
+  .min(PASSWORD_MIN, `Password must be at least ${PASSWORD_MIN} characters`)
+  .max(PASSWORD_MAX, `Password must be at most ${PASSWORD_MAX} characters`);
+
+export const nameSchema = z.string().trim().min(1, 'Name is required').max(100, 'Name is too long');
+
 export const registerSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required').max(100, 'Name is too long'),
+  name: nameSchema,
   email: emailSchema,
-  password: z
-    .string()
-    .min(PASSWORD_MIN, `Password must be at least ${PASSWORD_MIN} characters`)
-    .max(PASSWORD_MAX, `Password must be at most ${PASSWORD_MAX} characters`),
+  password: newPasswordSchema,
 });
 
 export type RegisterBody = z.infer<typeof registerSchema>;
