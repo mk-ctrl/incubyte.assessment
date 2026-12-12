@@ -53,6 +53,40 @@ describe('POST /api/auth/register', () => {
     });
   });
 
+  describe('with an email that is already registered', () => {
+    it('rejects the second registration with 409', async () => {
+      await request(app).post('/api/auth/register').send(validBody);
+
+      const res = await request(app).post('/api/auth/register').send(validBody);
+
+      expect(res.status).toBe(409);
+      expect(res.body.error).toMatchObject({
+        code: 'CONFLICT',
+        message: 'An account with this email already exists',
+      });
+      expect(await prisma.user.count()).toBe(1);
+    });
+
+    it('treats emails that differ only in letter case as the same account', async () => {
+      await request(app).post('/api/auth/register').send(validBody);
+
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({ ...validBody, email: '  ASHA@Example.COM ' });
+
+      expect(res.status).toBe(409);
+      expect(await prisma.user.count()).toBe(1);
+    });
+
+    it('stores emails in lower case', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({ ...validBody, email: 'Asha@Example.com' });
+
+      expect(res.body.user.email).toBe('asha@example.com');
+    });
+  });
+
   describe('with invalid details', () => {
     it.each([
       ['name is missing', { email: validBody.email, password: validBody.password }],
