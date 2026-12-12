@@ -69,6 +69,13 @@ export class AuthService {
     return this.issueTokenFor(user);
   }
 
+  /** The signed-in user's public profile. */
+  async currentUser(userId: string): Promise<PublicUser> {
+    const user = await this.users.findById(userId);
+    if (!user) throw new UnauthorizedError('Account no longer exists');
+    return toPublicUser(user);
+  }
+
   private dummyHash(): Promise<string> {
     this.dummyHashPromise ??= this.hasher.hash('not-a-real-password');
     return this.dummyHashPromise;

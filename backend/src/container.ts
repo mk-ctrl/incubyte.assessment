@@ -1,5 +1,6 @@
 import { env } from './config/env';
 import { prisma } from './db/prisma';
+import { createAuthenticate } from './middleware/authenticate';
 import { AuthController } from './modules/auth/auth.controller';
 import { AuthService } from './modules/auth/auth.service';
 import { PrismaUserRepository } from './modules/users/user.repository';
@@ -18,6 +19,7 @@ export function buildContainer() {
   const authService = new AuthService(users, hasher, tokens);
 
   return {
+    authenticate: createAuthenticate(tokens, users),
     authController: new AuthController(authService),
   };
 }

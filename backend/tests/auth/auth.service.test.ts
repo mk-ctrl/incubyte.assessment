@@ -13,12 +13,16 @@ const hasher: PasswordHasher = {
   verify: async (plain, hash) => hash === `hashed:${plain}`,
 };
 
-const tokens: TokenService = { sign: () => 'token' };
+const tokens: TokenService = {
+  sign: () => 'token',
+  verify: () => ({ userId: 'user-1', role: 'USER' }),
+};
 
 describe('AuthService.register', () => {
   it('reports a duplicate email when the database unique index rejects a racing sign-up', async () => {
     // Both sign-ups passed the "email free?" check; the database rejects the second insert.
     const users: UserRepository = {
+      findById: async () => null,
       findByEmail: async () => null,
       create: async () => {
         throw new Prisma.PrismaClientKnownRequestError('Unique constraint failed', {
@@ -37,6 +41,7 @@ describe('AuthService.register', () => {
   it('does not hide unexpected database errors', async () => {
     const failure = new Error('connection lost');
     const users: UserRepository = {
+      findById: async () => null,
       findByEmail: async () => null,
       create: async () => {
         throw failure;

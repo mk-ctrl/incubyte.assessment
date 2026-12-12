@@ -17,4 +17,10 @@ export class AuthController {
     const result = await this.auth.login(req.body);
     res.status(200).json(result);
   };
+
+  /** Runs after authenticate, so req.user is always set. */
+  me = async (req: Request, res: Response): Promise<void> => {
+    const user = await this.auth.currentUser(req.user!.id);
+    res.status(200).json({ user });
+  };
 }

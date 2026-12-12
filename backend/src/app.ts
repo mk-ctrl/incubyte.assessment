@@ -15,7 +15,7 @@ export function createApp(container: Container = buildContainer()): Express {
     res.json({ status: 'ok' });
   });
 
-  app.use('/api/auth', authRoutes(container.authController));
+  app.use('/api/auth', authRoutes(container.authController, container.authenticate));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
