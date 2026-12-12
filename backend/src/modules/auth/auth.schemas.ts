@@ -21,3 +21,11 @@ export const registerSchema = z.object({
 });
 
 export type RegisterBody = z.infer<typeof registerSchema>;
+
+/** Login only checks presence: password rules are for creating passwords, not checking them. */
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, 'Password is required'),
+});
+
+export type LoginBody = z.infer<typeof loginSchema>;

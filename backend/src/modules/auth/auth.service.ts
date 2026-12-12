@@ -1,11 +1,17 @@
 import { isUniqueViolation } from '../../db/prisma-errors';
-import { ConflictError } from '../../errors/app-error';
+import { ConflictError, UnauthorizedError } from '../../errors/app-error';
 import type { PasswordHasher } from '../../security/password-hasher';
 import type { TokenService } from '../../security/token-service';
 import { toPublicUser, type PublicUser } from '../users/public-user';
 import type { UserRepository } from '../users/user.repository';
 
 const EMAIL_TAKEN = 'An account with this email already exists';
+const INVALID_CREDENTIALS = 'Invalid email or password';
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
 
 export interface RegisterInput {
   name: string;
@@ -41,6 +47,29 @@ export class AuthService {
       if (isUniqueViolation(err)) throw new ConflictError(EMAIL_TAKEN);
       throw err;
     }
+  }
+
+  /**
+   * Signs a user in. A wrong password and an unknown email get the same error,
+   * and both run a hash comparison, so neither the message nor the timing reveals
+   * which emails have accounts.
+   */
+  async login({ email, password }: LoginInput): Promise<AuthResult> {
+    const user = await this.users.findByEmail(email);
+    const hashToCheck = user?.passwordHash ?? (await this.dummyHash());
+    const passwordMatches = await this.hasher.verify(password, hashToCheck);
+
+    if (!user || !passwordMatches) {
+      throw new UnauthorizedError(INVALID_CREDENTIALS);
+    }
+    return this.issue(user);
+  }
+
+  private dummyHashPromise?: Promise<string>;
+
+  private dummyHash(): Promise<string> {
+    this.dummyHashPromise ??= this.hasher.hash('not-a-real-password');
+    return this.dummyHashPromise;
   }
 
   private issue(user: Parameters<typeof toPublicUser>[0]): AuthResult {
